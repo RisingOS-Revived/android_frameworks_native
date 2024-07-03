@@ -92,7 +92,7 @@ void RenderEngineThreaded::threadMain(CreateInstanceFactory factory) NO_THREAD_S
     pthread_setname_np(pthread_self(), mThreadName);
     SFTRACE_CALL();
 
-    if (!SetTaskProfiles(0, {"SFRenderEnginePolicy"})) {
+    if (!SetTaskProfiles(0, {"SFRenderEnginePolicyOverride"})) {
         ALOGW("Failed to set render-engine task profile!");
     }
 
