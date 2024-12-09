@@ -1528,11 +1528,6 @@ public:
                     listener->onBufferDropped(bufferId, frameNumber);
                 });
     };
-
-    void onBufferAttached() override {
-        AsyncProducerListenerWorker::getInstance().post(
-                [listener = mListener]() { listener->onBufferAttached(); });
-    }
 };
 
 // BufferReleaseReader is used to do blocking but interruptible reads from the buffer

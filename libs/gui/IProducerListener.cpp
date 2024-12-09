@@ -247,8 +247,4 @@ void BnProducerListener::onBuffersDiscarded(const std::vector<int32_t>& /*discar
 extern "C" void _ZN7android18BnProducerListener18onBuffersDiscardedERKNSt3__16vectorIiNS1_9allocatorIiEEEE(
         BnProducerListener* /*listener*/, const std::vector<int32_t>& /*discardedSlots*/) {}
 
-bool BnProducerListener::needsAttachNotify() {
-    return true;
-}
-
 } // namespace android

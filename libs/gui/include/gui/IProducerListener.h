@@ -94,7 +94,6 @@ public:
     virtual bool needsReleaseNotify();
     virtual void onBuffersDiscarded(const std::vector<int32_t>& slots,
                                     const std::vector<uint64_t>& bufferIds);
-    virtual bool needsAttachNotify();
 };
 
 #else
@@ -108,7 +107,6 @@ public:
     virtual ~StubProducerListener();
     virtual void onBufferReleased() {}
     virtual bool needsReleaseNotify() { return false; }
-    virtual bool needsAttachNotify() { return false; }
 };
 
 } // namespace android
