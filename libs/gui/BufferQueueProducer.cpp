@@ -1531,7 +1531,6 @@ status_t BufferQueueProducer::connectCommonLocked(const sp<IProducerListener>& l
                 mCore->mBufferReleasedCbEnabled = listener->needsReleaseNotify();
                 mCore->mBufferAcquiredCbEnabled = listener->needsAcquiredNotify();
                 mCore->mBufferDroppedCbEnabled = listener->needsDroppedNotify();
-                mCore->mBufferAttachedCbEnabled = listener->needsAttachNotify();
             }
             break;
         default:

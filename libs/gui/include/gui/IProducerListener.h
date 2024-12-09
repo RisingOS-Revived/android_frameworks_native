@@ -61,15 +61,6 @@ public:
     virtual bool needsAcquiredNotify() { return false; }
     virtual void onBufferDropped(uint64_t /*bufferId*/, uint64_t /*frameNumber*/) {}
     virtual bool needsDroppedNotify() { return false; }
-
-    // onBufferAttached is called from IGraphicBufferConsumer::attachBuffer to
-    // notify the producer that a buffer is attached.
-    //
-    // This is called without any lock held and can be called concurrently by
-    // multiple threads. This callback is enabled only when needsAttachNotify()
-    // returns {@code true}.
-    virtual void onBufferAttached() {} // Asynchronous
-    virtual bool needsAttachNotify() { return false; }
 };
 
 #ifndef NO_BINDER

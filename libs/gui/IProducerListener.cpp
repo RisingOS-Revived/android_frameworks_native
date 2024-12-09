@@ -96,28 +96,6 @@ public:
         remote()->transact(ON_BUFFER_DETACHED, data, &reply, IBinder::FLAG_ONEWAY);
     }
 
-    virtual void onBufferAttached() {
-        Parcel data, reply;
-        data.writeInterfaceToken(IProducerListener::getInterfaceDescriptor());
-        remote()->transact(ON_BUFFER_ATTACHED, data, &reply, IBinder::FLAG_ONEWAY);
-    }
-
-    virtual bool needsAttachNotify() {
-        bool result;
-        Parcel data, reply;
-        data.writeInterfaceToken(IProducerListener::getInterfaceDescriptor());
-        status_t err = remote()->transact(NEEDS_ATTACH_NOTIFY, data, &reply);
-        if (err != NO_ERROR) {
-            ALOGE("IProducerListener: binder call \'needsAttachNotify\' failed");
-            return true;
-        }
-        err = reply.readBool(&result);
-        if (err != NO_ERROR) {
-            ALOGE("IProducerListener: malformed binder reply");
-            return true;
-        }
-        return result;
-    }
 };
 
 // Out-of-line virtual method definition to trigger vtable emission in this
@@ -221,14 +199,6 @@ status_t BnProducerListener::onTransact(uint32_t code, const Parcel& data,
             onBufferDetached(slot, bufferId);
             return NO_ERROR;
         }
-        case ON_BUFFER_ATTACHED:
-            CHECK_INTERFACE(IProducerListener, data, reply);
-            onBufferAttached();
-            return NO_ERROR;
-        case NEEDS_ATTACH_NOTIFY:
-            CHECK_INTERFACE(IProducerListener, data, reply);
-            reply->writeBool(needsAttachNotify());
-            return NO_ERROR;
     }
     return BBinder::onTransact(code, data, reply, flags);
 }
