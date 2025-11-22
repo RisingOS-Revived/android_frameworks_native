@@ -56,6 +56,9 @@
 #include "filters/MouriMap.h"
 #include "filters/RuntimeEffectManager.h"
 #include "filters/StretchShaderFactory.h"
+#ifdef MTK_IN_DISPLAY_FINGERPRINT
+#include "../mediatek/SkiaDitherEffect.h"
+#endif
 #include "ui/BlurRegion.h"
 
 class SkData;
@@ -154,6 +157,9 @@ public:
     void ensureContextsCreated();
 
 protected:
+#ifdef MTK_IN_DISPLAY_FINGERPRINT
+    SkiaDitherEffect * mSkiaDitherEffect = nullptr;
+#endif
     enum class DumpOptions : uint32_t {
         // If no options are provided, then all information that would be expected in dumpsys should
         // be dumped.
