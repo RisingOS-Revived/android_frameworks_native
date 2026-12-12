@@ -672,7 +672,9 @@ LatchUnsignaledConfig SurfaceFlinger::getLatchUnsignaledConfig() {
     return LatchUnsignaledConfig::Disabled;
 }
 
-SurfaceFlinger::~SurfaceFlinger() = default;
+SurfaceFlinger::~SurfaceFlinger() {
+    mRefreshRateOverlayNode.reset();
+}
 
 void SurfaceFlinger::binderDied(const wp<IBinder>&) {
     // the window manager died on us. prepare its eulogy.
@@ -10198,6 +10200,10 @@ status_t SurfaceFlinger::setSmallAreaDetectionThreshold(int32_t appId, float thr
 
 void SurfaceFlinger::enableRefreshRateOverlay(bool enable) {
     bool setByHwc = getHwComposer().hasCapability(Capability::REFRESH_RATE_CHANGED_CALLBACK_DEBUG);
+    if (enable && !setByHwc && !mRefreshRateOverlayNode) {
+        mRefreshRateOverlayNode = RefreshRateOverlayNode::create();
+    }
+    const bool setByNode = !setByHwc && mRefreshRateOverlayNode;
     for (const auto& [displayId, physical] : mPhysicalDisplays) {
         if (const auto display = getDisplayDeviceLocked(displayId)) {
             const auto enableOverlay = [&](bool setByHwc) FTL_FAKE_GUARD(kMainThreadContext) {
@@ -10205,10 +10211,12 @@ void SurfaceFlinger::enableRefreshRateOverlay(bool enable) {
                 const Fps refreshRate = activeMode->modePtr->getVsyncRate();
                 const Fps renderFps = activeMode->fps;
 
+                const bool nodeDriven = setByNode && displayId == mFrontInternalDisplayId.load();
+
                 display->enableRefreshRateOverlay(enable, setByHwc, refreshRate, renderFps,
                                                   mRefreshRateOverlaySpinner,
                                                   mRefreshRateOverlayRenderRate,
-                                                  mRefreshRateOverlayShowInMiddle);
+                                                  mRefreshRateOverlayShowInMiddle, nodeDriven);
             };
 
             enableOverlay(setByHwc);
@@ -10224,6 +10232,29 @@ void SurfaceFlinger::enableRefreshRateOverlay(bool enable) {
             }
         }
     }
+
+    if (!setByNode) {
+        return;
+    }
+    if (!enable) {
+        mRefreshRateOverlayNode->stop();
+        return;
+    }
+    mRefreshRateOverlayNode->start([this](Fps refreshRate) {
+        static_cast<void>(mScheduler->schedule([=, this]() FTL_FAKE_GUARD(mStateLock)
+                                                       FTL_FAKE_GUARD(kMainThreadContext) {
+            const PhysicalDisplayId displayId = mFrontInternalDisplayId;
+            if (const auto display = getDisplayDeviceLocked(displayId)) {
+                const auto activeModeOpt = mDisplayModeController.getActiveMode(displayId);
+                if (!activeModeOpt) {
+                    return;
+                }
+                const auto renderRate = activeModeOpt->fps;
+                constexpr bool kSetByHwc = true;
+                display->updateRefreshRateOverlayRate(refreshRate, renderRate, kSetByHwc);
+            }
+        }));
+    });
 }
 
 void SurfaceFlinger::enableHdrSdrRatioOverlay(bool enable) {
