@@ -594,12 +594,9 @@ void LayerSnapshot::merge(const RequestedLayerState& requested, bool forceUpdate
     }
 
     if (forceUpdate || requested.what & layer_state_t::eBufferChanged) {
-        if (FlagManager::getInstance().optimize_signaled_fence() && requested.fenceSignaled) {
-            // TODO(b/505721421): Remove this check before ramping flag to nextfood
-            if (requested.bufferData && requested.bufferData->acquireFence &&
-                requested.bufferData->acquireFence->getStatus() == Fence::Status::Unsignaled) {
-                LOG_ALWAYS_FATAL("optimize_fence: fenceSignaled is true but fence is unsignaled!");
-            }
+        if (FlagManager::getInstance().optimize_signaled_fence() && requested.fenceSignaled &&
+            !(requested.bufferData && requested.bufferData->acquireFence &&
+              requested.bufferData->acquireFence->getStatus() == Fence::Status::Unsignaled)) {
             acquireFence = Fence::NO_FENCE;
         } else {
             acquireFence =
